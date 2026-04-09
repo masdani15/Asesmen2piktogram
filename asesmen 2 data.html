@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Asesmen 2 Piktogram - Pak Dani</title>
+    <style>
+        :root {
+            --primary: #2a69d8;
+            --gradient: linear-gradient(135deg, #2a69d8 0%, #06d6a0 100%);
+            --success: #2ecc71;
+            --bg: #e0e6ed;
+            --text: #2c3e50;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; min-height: 100vh; color: var(--text); }
+
+        .container { max-width: 500px; width: 100%; background: var(--card-bg); border-radius: 25px; box-shadow: var(--shadow); overflow: hidden; position: relative; }
+
+        /* Progress Bar */
+        .progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(0,0,0,0.05); z-index: 10; }
+        .progress-bar { height: 100%; background: var(--success); width: 0%; transition: width 0.4s ease-out; }
+
+        /* Header */
+        .header-ui { background: var(--gradient); color: white; padding: 25px; text-align: center; border-radius: 0 0 25px 25px; }
+        .header-ui h2 { margin: 0; font-size: 1.3rem; font-weight: 800; text-transform: uppercase; }
+        .header-ui p { margin: 5px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+        /* Pages */
+        .page { padding: 25px; display: none; opacity: 0; transform: translateY(20px); transition: 0.4s; }
+        .active { display: block; opacity: 1; transform: translateY(0); }
+
+        /* Elements */
+        .float-card { background: #fafafa; border-radius: 15px; padding: 15px; margin-bottom: 15px; border: 1px solid #eee; }
+        select, button { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid #e1e4e8; font-size: 1rem; outline: none; font-family: inherit; }
+        .btn-main { background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .btn-main:disabled { background: #ccc; }
+
+        /* Soal */
+        .instruction { color: #888; font-size: 0.85rem; font-style: italic; text-align: center; margin-bottom: 10px; }
+        .soal-image { width: 100%; border-radius: 15px; border: 1px solid #eee; margin-bottom: 15px; background: #fff; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; display: block; line-height: 1.4; }
+        .options { list-style: none; padding: 0; }
+        .options li { background: #fff; border: 2px solid #eee; padding: 16px; margin-bottom: 12px; border-radius: 15px; cursor: pointer; transition: 0.2s; }
+        .options li.selected { background: #e7f3ff; border-color: var(--primary); color: var(--primary); font-weight: bold; }
+
+        /* Custom PopUp */
+        #custom-popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .popup-box { background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 100%; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        #result-page { text-align: center; }
+        .score-val { font-size: 4rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+    </style>
+</head>
+<body>
+
+<div id="custom-popup">
+    <div class="popup-box">
+        <div style="font-size: 3rem; margin-bottom: 10px;">⚠️</div>
+        <h3 id="popup-msg" style="margin-bottom: 20px;">Pesan</h3>
+        <button class="btn-main" onclick="closePopup()">Oke, Saya Mengerti</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
+    <div class="header-ui">
+        <h2>ASESMEN 2 PIKTOGRAM</h2>
+        <p>SD Anugerah Abadi 1 Bengalon | Pak Dani</p>
+    </div>
+
+    <audio id="audioClick" src="https://cdn.pixabay.com/audio/2022/03/15/audio_13344d7601.mp3" preload="auto"></audio>
+    <audio id="audioNext" src="https://cdn.pixabay.com/audio/2023/10/16/audio_2c554a9d70.mp3" preload="auto"></audio>
+    <audio id="audioFinish" src="https://cdn.pixabay.com/audio/2022/03/19/audio_d14f4e2f4f.mp3" preload="auto"></audio>
+
+    <div id="login-page" class="page active" style="text-align: center;">
+        <h1 style="font-size: 1.4rem; margin-bottom: 25px;">Halo Siswa Hebat!</h1>
+        <div class="float-card">
+            <select id="select-kelas" onchange="updateNama()">
+                <option value="">-- Pilih Kelas --</option>
+                <option value="5A">Kelas 5A</option>
+                <option value="5B">Kelas 5B</option>
+            </select>
+        </div>
+        <div class="float-card">
+            <select id="select-nama">
+                <option value="">-- Nama Lengkap --</option>
+            </select>
+        </div>
+        <button class="btn-main" onclick="startQuiz()" style="padding: 18px;">MULAI KERJAKAN</button>
+    </div>
+
+    <div id="quiz-page" class="page">
+        <div id="quiz-container"></div>
+        <button id="nextBtn" class="btn-main" onclick="changeStep(1)" disabled>LANJUT</button>
+    </div>
+
+    <div id="result-page" class="page">
+        <h2 style="color:var(--success); font-weight:800;">BERHASIL!</h2>
+        <p>Jawabanmu sudah terkirim ke Pak Dani.</p>
+        <div class="score-val" id="display-skor">0</div>
+        <div style="background:#f0f4f8; padding:15px; border-radius:12px; font-size:0.9rem;">
+            <b><span id="res-nama"></span></b><br>
+            Selesai pada: <span id="res-waktu"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dataSiswa = {
+        "5A": ["ADI PUTRA ANDIKA", "ALFARO PUTRA MUSA", "ANDI AFDHALUL FAUZAN", "ANUGERAH INGAN", "AURA LATISHA IQRAM MALEWA", "DWI JULIA RAMADHANI", "FALERIANI ASESIATI", "GUMILAR FIRMANSYAH", "KRISTOFORUS DERIKO NANA", "MATIAS ALAN SIO PUTRA", "MUHAMMAD AZBIN AZIB", "MUHAMMAD DAFI", "NAUFAL AMIRUL MUJIB", "NUR AFNISARI", "NUR ALIYAH", "NURUL IBNU FAHIRAH", "RAISHA NAZIFA LUBIS", "RANDI FRANCISKUS SINURAT", "SEPTIANA TRISNA INUL", "SINTYA WELASARI", "SISI AGUSTINA", "YULIANA MAHUL"],
+        "5B": ["AHMAD MAULANA NURHUDA", "ARYA SHAPUTRA", "BAYU PRATAMA", "FITRA", "FITRI RAHMAWATI", "KRISTO IMMANUEL", "M. IRFAN K", "MARIANUS SIBU LAKA", "MASYA BUTARBUTAR", "MOLGAN SAPUTRA", "MUHAMMAD ALIF VERUL VAHMI", "MUHAMMAD ARI SANDI", "NIRMADANI", "NUR FADILAH", "NUR RAVINA TASYA HALIM", "RAHIM FEBRIANSYAH FADILLAH", "RHATU RIHANA", "SITI ANUGRAH", "Sul Fikal", "YOHANES NEYMAR DE PAMA", "YOHANES PUTRA JONGKOM", "ZHAKILA ADELIA PUTRY"]
+    };
+
+    const soalData = [
+        { ins: "Data nomor 1-2. Bu Ratna membawa sayuran:", img: "gb1.png", q: "1. Sayuran yang sama banyak adalah ....", opt: ["sawi dan terung", "brokoli dan sawi", "terung dan wortel", "wortel dan brokoli"], ans: "a" },
+        { ins: "Data nomor 1-2. Bu Ratna membawa sayuran:", img: "gb1.png", q: "2. Jumlah semua sayuran ada ....", opt: ["21", "23", "25", "27"], ans: "d" },
+        { ins: "Data nomor 3–5. Olahraga kegemaran siswa SD Merah Putih:", img: "gb2.png", q: "3. Jenis olahraga yang digemari 30 siswa adalah ....", opt: ["basket", "renang", "sepak bola", "bulu tangkis"], ans: "b" },
+        { ins: "Data nomor 3–5. Olahraga kegemaran siswa SD Merah Putih:", img: "gb2.png", q: "4. Jenis olahraga yang lebih sedikit daripada basket adalah ....", opt: ["tenis", "basket", "renang", "sepak bola"], ans: "a" },
+        { ins: "Data nomor 3–5. Olahraga kegemaran siswa SD Merah Putih:", img: "gb2.png", q: "5. Jumlah siswa gemar sepak bola dan bulu tangkis adalah ....", opt: ["33 orang", "36 orang", "39 orang", "42 orang"], ans: "c" },
+        { ins: "Data nomor 6–8. Penjualan donat stroberi:", img: "gb3.png", q: "6. Hasil penjualan pada hari Senin sebanyak ....", opt: ["35 donat", "40 donat", "45 donat", "50 donat"], ans: "c" },
+        { ins: "Data nomor 6–8. Penjualan donat stroberi:", img: "gb3.png", q: "7. Kenaikan tertinggi terjadi pada hari ....", opt: ["Selasa", "Rabu", "Kamis", "Jumat"], ans: "d" },
+        { ins: "Data nomor 6–8. Penjualan donat stroberi:", img: "gb3.png", q: "8. Selisih hasil penjualan hari Selasa dan Kamis adalah ....", opt: ["35 donat", "25 donat", "15 donat", "5 donat"], ans: "a" },
+        { ins: "Data nomor 9-10. Hasil panen cabai Desa Taman Asri:", img: "gb4.png", q: "9. Penurunan terendah pada bulan ....", opt: ["Februari", "Maret", "April", "Mei"], ans: "c" },
+        { ins: "Data nomor 9-10. Hasil panen cabai Desa Taman Asri:", img: "gb4.png", q: "10. Pernyataan berikut yang benar adalah ....", opt: ["Panen terbanyak Januari", "Panen Januari 105 kuintal", "Panen Maret & April 195 kuintal", "Panen Mei lebih banyak dari Februari"], ans: "c" }
+    ];
+
+    let currentStep = 0;
+    let userAnswers = {};
+    let currentUser = { kelas: "", nama: "" };
+
+    function openPopup(msg) {
+        document.getElementById('popup-msg').innerText = msg;
+        document.getElementById('custom-popup').style.display = 'flex';
+    }
+    function closePopup() { document.getElementById('custom-popup').style.display = 'none'; }
+
+    window.onload = () => {
+        if(localStorage.getItem('piktogram_done')) {
+            document.body.innerHTML = "<div style='text-align:center; padding:50px;'><h2>👋 Halo!</h2><p>Kamu sudah mengerjakan tugas ini.</p></div>";
+        }
+    };
+
+    function updateNama() {
+        const kelas = document.getElementById('select-kelas').value;
+        const nameSelect = document.getElementById('select-nama');
+        nameSelect.innerHTML = '<option value="">-- Pilih Nama --</option>';
+        if(kelas) dataSiswa[kelas].forEach(n => nameSelect.innerHTML += `<option value="${n}">${n}</option>`);
+    }
+
+    function startQuiz() {
+        currentUser.kelas = document.getElementById('select-kelas').value;
+        currentUser.nama = document.getElementById('select-nama').value;
+        if(!currentUser.kelas || !currentUser.nama) return openPopup("Pilih Kelas dan Nama kamu dulu!");
+        
+        document.getElementById('audioNext').play();
+        document.getElementById('login-page').classList.remove('active');
+        document.getElementById('quiz-page').classList.add('active');
+        showSoal();
+    }
+
+    function showSoal() {
+        const item = soalData[currentStep];
+        document.getElementById('p-bar').style.width = ((currentStep)/soalData.length)*100 + '%';
+        let html = `<div class="instruction">${item.ins}</div>
+                    <img src="${item.img}" class="soal-image">
+                    <span class="question-text">${item.q}</span>
+                    <ul class="options">`;
+        item.opt.forEach((o, i) => {
+            const char = String.fromCharCode(97 + i);
+            html += `<li class="${userAnswers[currentStep] === char ? 'selected' : ''}" onclick="pick('${char}', this)">${o}</li>`;
+        });
+        html += `</ul>`;
+        document.getElementById('quiz-container').innerHTML = html;
+        document.getElementById('nextBtn').disabled = !userAnswers[currentStep];
+        document.getElementById('nextBtn').innerText = currentStep === soalData.length - 1 ? "KIRIM SEKARANG" : "LANJUT";
+    }
+
+    function pick(v, el) {
+        document.getElementById('audioClick').play();
+        userAnswers[currentStep] = v;
+        document.querySelectorAll('.options li').forEach(li => li.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('nextBtn').disabled = false;
+    }
+
+    function changeStep(n) {
+        document.getElementById('audioNext').play();
+        if(currentStep + n >= soalData.length) return finish();
+        currentStep += n;
+        showSoal();
+        window.scrollTo(0,0);
+    }
+
+    function finish() {
+        let b = 0;
+        soalData.forEach((s, i) => { if(userAnswers[i] === s.ans) b++; });
+        const skor = (b/soalData.length)*100;
+        const waktu = new Date().toLocaleString('id-ID');
+
+        document.getElementById('audioFinish').play();
+        document.getElementById('quiz-page').classList.remove('active');
+        document.getElementById('result-page').classList.add('active');
+        document.getElementById('display-skor').innerText = skor;
+        document.getElementById('res-nama').innerText = currentUser.nama;
+        document.getElementById('res-waktu').innerText = waktu;
+        document.getElementById('p-bar').style.width = '100%';
+
+        localStorage.setItem('piktogram_done', 'true');
+
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwGBrJ4PlkKAMGUI_uzQ0Qup8hdzNGp0Ph_G2XxUUTzPzP45odjQkgtFo7vDWQ4rSEl/exec';
+        const fd = new FormData();
+        fd.append('waktu', waktu); fd.append('nama', currentUser.nama); fd.append('kelas', currentUser.kelas); fd.append('skor', skor);
+        fetch(scriptURL, { method: 'POST', body: fd });
+    }
+</script>
+</body>
+</html>
